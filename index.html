@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>二代电台 | 多跳自组网演示</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">GEN-2 RADIO MESH</p>
+        <h1>二代电台</h1>
+      </div>
+      <nav aria-label="页面导航">
+        <a href="#console">控制台</a>
+        <a href="#metrics">指标</a>
+        <a href="#report">报告</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="status-pill">3 台节点在线 · 路由收敛中</p>
+          <h2 id="hero-title">小电台多跳泛洪路由演示平台</h2>
+          <p>
+            模拟节点发现、TTL 转发、重复包过滤与链路质量评估，用一个页面展示二代电台项目的核心流程。
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#console">开始演示</a>
+            <a class="button secondary" href="#report">查看验收项</a>
+          </div>
+        </div>
+        <div class="signal-visual" aria-label="电台网络可视化">
+          <canvas id="meshCanvas" width="780" height="520"></canvas>
+        </div>
+      </section>
+
+      <section id="console" class="workspace" aria-label="电台演示控制台">
+        <aside class="panel controls">
+          <div class="panel-title">
+            <p class="eyebrow">CONTROL</p>
+            <h2>消息转发</h2>
+          </div>
+
+          <label>
+            源节点
+            <select id="sourceNode">
+              <option value="A">A - 指挥台</option>
+              <option value="B">B - 中继台</option>
+              <option value="C">C - 侦测台</option>
+            </select>
+          </label>
+
+          <label>
+            目标节点
+            <select id="targetNode">
+              <option value="C">C - 侦测台</option>
+              <option value="B">B - 中继台</option>
+              <option value="A">A - 指挥台</option>
+            </select>
+          </label>
+
+          <label>
+            TTL
+            <input id="ttlInput" type="range" min="1" max="5" value="3" />
+            <span id="ttlValue">3 跳</span>
+          </label>
+
+          <label>
+            消息内容
+            <textarea id="messageText" rows="4">节点 A 请求节点 C 回传链路质量。</textarea>
+          </label>
+
+          <div class="button-row">
+            <button id="sendButton" class="button primary" type="button">发送</button>
+            <button id="resetButton" class="button secondary" type="button">重置</button>
+          </div>
+        </aside>
+
+        <section class="panel map-panel" aria-label="拓扑图">
+          <div class="panel-title compact">
+            <div>
+              <p class="eyebrow">TOPOLOGY</p>
+              <h2>三节点多跳链路</h2>
+            </div>
+            <span id="routeBadge">A → B → C</span>
+          </div>
+          <div class="node-grid">
+            <article class="node-card active" data-node="A">
+              <span>A</span>
+              <strong>指挥台</strong>
+              <small>RSSI -54 dBm</small>
+            </article>
+            <article class="node-card relay" data-node="B">
+              <span>B</span>
+              <strong>中继台</strong>
+              <small>RSSI -61 dBm</small>
+            </article>
+            <article class="node-card" data-node="C">
+              <span>C</span>
+              <strong>侦测台</strong>
+              <small>RSSI -68 dBm</small>
+            </article>
+          </div>
+          <div class="route-line" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+        </section>
+
+        <section class="panel log-panel" aria-label="事件日志">
+          <div class="panel-title compact">
+            <div>
+              <p class="eyebrow">EVENT LOG</p>
+              <h2>转发日志</h2>
+            </div>
+            <button id="clearLogButton" class="text-button" type="button">清空</button>
+          </div>
+          <ol id="eventLog" class="event-log"></ol>
+        </section>
+      </section>
+
+      <section id="metrics" class="metrics-band" aria-label="链路指标">
+        <div class="metric">
+          <span id="latencyMetric">184 ms</span>
+          <strong>端到端延迟</strong>
+        </div>
+        <div class="metric">
+          <span id="throughputMetric">12.8 kbps</span>
+          <strong>吞吐量</strong>
+        </div>
+        <div class="metric">
+          <span id="lossMetric">1.8%</span>
+          <strong>丢包率</strong>
+        </div>
+        <div class="metric">
+          <span id="convergeMetric">18 s</span>
+          <strong>路由收敛</strong>
+        </div>
+      </section>
+
+      <section class="tables" aria-label="路由与验收信息">
+        <div class="panel">
+          <div class="panel-title">
+            <p class="eyebrow">ROUTING TABLE</p>
+            <h2>当前路由表</h2>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>目的节点</th>
+                <th>下一跳</th>
+                <th>跳数</th>
+                <th>链路质量</th>
+              </tr>
+            </thead>
+            <tbody id="routeTable"></tbody>
+          </table>
+        </div>
+
+        <div id="report" class="panel checklist">
+          <div class="panel-title">
+            <p class="eyebrow">ACCEPTANCE</p>
+            <h2>验收清单</h2>
+          </div>
+          <ul>
+            <li><span></span>3 台以上小电台拥有唯一节点 ID</li>
+            <li><span></span>消息可通过中继节点完成多跳转发</li>
+            <li><span></span>重复消息不会无限转发</li>
+            <li><span></span>三跳以内端到端延迟小于 500 ms</li>
+            <li><span></span>已采集吞吐量与丢包率</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>二代电台项目演示站 · 泛洪路由 / 去重缓存 / 多跳链路质量</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
